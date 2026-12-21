@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>长页截图测试页</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.7 -apple-system, system-ui, sans-serif; color: #1e293b; background: #f1f5f9; }
+  header.sticky { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 10px 20px; z-index: 10; }
+  section { padding: 24px 20px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; }
+  table { border-collapse: collapse; width: 2600px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; white-space: nowrap; }
+  th { background: #dbeafe; }
+  .clip-box { overflow: hidden; border: 1px dashed #94a3b8; background: #fff; }
+  .clip-inner { width: 3200px; display: flex; gap: 8px; padding: 8px; }
+  .clip-inner span { flex: 0 0 300px; height: 60px; background: linear-gradient(90deg, #a5b4fc, #f472b6); border-radius: 6px; }
+  .lazy { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lazy img { width: 280px; border-radius: 8px; }
+  #target-block {
+    width: 800px; height: 600px; margin: 20px;
+    background: linear-gradient(135deg, #22d3ee, #6366f1);
+    color: #fff; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  #target-block p { pointer-events: none; margin: 0; }
+  .vshell { overflow: hidden; height: 500px; }
+  .vscroll { height: 400px; overflow-y: auto; border: 1px solid #cbd5e1; background: #fff; }
+  .vscroll > div { height: 300px; margin-bottom: 8px; padding: 8px 12px; border-bottom: 1px dashed #cbd5e1; font-size: 13px; }
+  .tall { height: 9000px; background: repeating-linear-gradient(0deg, #e2e8f0 0 2px, transparent 2px 120px); }
+  footer.fixed { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; color: #94a3b8; padding: 8px 20px; font-size: 12px; z-index: 11; }
+  .end-space { height: 120px; }
+</style>
+</head>
+<body>
+<header class="sticky">长页截图 · 测试页</header>
+
+<section>
+  <h2>1. 宽表格（横向滚动容器，2600px）</h2>
+  <div class="table-wrap">
+    <table id="wide-table">
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>2. overflow:hidden 裁剪区（3200px 内容）</h2>
+  <div class="clip-box"><div class="clip-inner" id="clip-inner"></div></div>
+</section>
+
+<section>
+  <h2>3. 懒加载图片</h2>
+  <div class="lazy" id="lazy-box"></div>
+</section>
+
+<section>
+  <h2>4. 元素截图目标</h2>
+  <div id="target-block"><p>#target-block · 800×600</p></div>
+</section>
+
+<section>
+  <h2>5. 纵向滚动容器（overflow-y:auto，内部 3000px）</h2>
+  <div class="vshell"><div class="vscroll" id="vscroll"></div></div>
+</section>
+
+<section class="tall"><h2>6. 高区域（约 9000px，验证分片拼接）</h2></section>
+<div class="end-space"></div>
+
+<footer class="fixed">固定底栏 —— 开启「隐藏悬浮元素」时应消失</footer>
+
+<script>
+  // 纵向滚动容器内容（10 × 300px = 3000px）
+  const vscroll = document.getElementById('vscroll');
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.textContent = '纵向滚动块 ' + i + '（容器内 300px）';
+    vscroll.appendChild(d);
+  }
+  // 宽表格内容
+  const thead = document.querySelector('#wide-table thead tr');
+  const tbody = document.querySelector('#wide-table tbody');
+  for (let c = 0; c < 14; c++) {
+    const th = document.createElement('th');
+    th.textContent = '列 ' + (c + 1) + '（较宽的内容单元格）';
+    thead.appendChild(th);
+  }
+  for (let r = 0; r < 8; r++) {
+    const tr = document.createElement('tr');
+    for (let c = 0; c < 14; c++) {
+      const td = document.createElement('td');
+      td.textContent = 'R' + r + 'C' + c + ' 数据值 ' + (r * 14 + c);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  // 裁剪区色块
+  const clipInner = document.getElementById('clip-inner');
+  for (let i = 0; i < 10; i++) clipInner.appendChild(document.createElement('span'));
+  // 懒加载图（data URI SVG，不同颜色）
+  const lazyBox = document.getElementById('lazy-box');
+  const colors = ['f59e0b', '10b981', 'ef4444', '8b5cf6'];
+  colors.forEach((col, i) => {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = 'lazy-' + i;
+    img.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='160'><rect width='280' height='160' rx='12' fill='%23" + col + "'/><text x='24' y='92' font-size='30' fill='white'>lazy " + i + '</text></svg>';
+    lazyBox.appendChild(img);
+  });
+</script>
+</body>
+</html>

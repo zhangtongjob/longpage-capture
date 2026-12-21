@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1>长页截图</h1>
+  <span class="sub">整页 / 元素 · 展开横向滚动 · 长图拼接</span>
+</header>
+<main>
+  <div class="btn-row">
+    <button id="btnFull" class="primary">截取整个页面</button>
+    <button id="btnElement">选取元素</button>
+  </div>
+  <p class="hint">「选取元素」：点击后到页面上点选任意元素，Esc 取消。</p>
+  <section class="options">
+    <label><input type="checkbox" id="expandH"> 展开横向滚动超出内容</label>
+    <label><input type="checkbox" id="expandV"> 展开纵向滚动超出内容</label>
+    <label><input type="checkbox" id="hideFixed"> 隐藏悬浮元素（fixed / sticky）</label>
+    <label><input type="checkbox" id="autoDownload"> 完成后自动下载</label>
+    <div class="row2">
+      <label>清晰度
+        <select id="scale"><option value="1">1x</option><option value="2">2x 高清</option></select>
+      </label>
+      <label>格式
+        <select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select>
+      </label>
+    </div>
+  </section>
+  <div id="status" class="status" hidden></div>
+  <section id="previewWrap" class="preview" hidden>
+    <div class="pv-head"><span id="pvTag"></span><span id="meta"></span></div>
+    <img id="preview" alt="截图预览" title="点击在新标签中查看原图">
+    <div class="btn-row">
+      <button id="btnDownload" class="primary">下载</button>
+      <button id="btnCopy">复制到剪贴板</button>
+    </div>
+  </section>
+</main>
+<footer>基于 CDP 真实渲染截图；截取时标签页会出现"正在调试"提示条，属正常现象。</footer>
+<script src="popup.js"></script>
+</body>
+</html>
